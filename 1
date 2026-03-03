@@ -1,0 +1,163 @@
+import java.util.*;
+
+class PlanItem {
+    String title;
+    int daysUntilDue;
+    int estimatedHours;
+    boolean completed;
+
+    PlanItem(String title, int daysUntilDue, int estimatedHours) {
+        this.title = title;
+        this.daysUntilDue = daysUntilDue;
+        this.estimatedHours = estimatedHours;
+        this.completed = false;
+    }
+
+    boolean isUrgent() {
+        return !completed && daysUntilDue <= 2;
+    }
+
+    void markCompleted() {
+        completed = true;
+    }
+
+    public String toString() {
+        return title + " due in " + daysUntilDue + " days est " + estimatedHours + "h completed " + completed;
+    }
+}
+
+class Assignment extends PlanItem {
+    Assignment(String title, int daysUntilDue, int estimatedHours) {
+        super(title, daysUntilDue, estimatedHours);
+    }
+
+    boolean isUrgent() {
+        return !completed && daysUntilDue <= 1;
+    }
+
+    public String toString() {
+        return "[Assignment] " + super.toString();
+    }
+}
+
+class ExamPreparation extends PlanItem {
+    ExamPreparation(String title, int daysUntilDue, int estimatedHours) {
+        super(title, daysUntilDue, estimatedHours);
+    }
+
+    boolean isUrgent() {
+        return !completed && daysUntilDue <= 3;
+    }
+
+    public String toString() {
+        return "[ExamPrep] " + super.toString();
+    }
+}
+
+class ClubEvent extends PlanItem {
+    ClubEvent(String title, int daysUntilDue, int estimatedHours) {
+        super(title, daysUntilDue, estimatedHours);
+    }
+
+    boolean isUrgent() {
+        return !completed && daysUntilDue <= 1;
+    }
+
+    public String toString() {
+        return "[ClubEvent] " + super.toString();
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        List<PlanItem> plan = new ArrayList<>();
+
+        System.out.println("Type WATERMELON for commands");
+
+        while (true) {
+            System.out.print("> ");
+            String line = scanner.nextLine().trim();
+            if (line.isEmpty()) continue;
+
+            String[] tokens = line.split("\\s+");
+            String cmd = tokens[0].toUpperCase();
+
+            switch (cmd) {
+                case "WATERMELON":
+                    System.out.println("Commands:");
+                    System.out.println("ADD ASSIGNMENT <title> <days> <hours>");
+                    System.out.println("ADD EXAM <title> <days> <hours>");
+                    System.out.println("ADD EVENT <title> <days> <hours>");
+                    System.out.println("LIST");
+                    System.out.println("COMPLETE <index>");
+                    System.out.println("EXIT");
+                    break;
+
+                case "ADD":
+                    if (tokens.length < 5) {
+                        System.out.println("Invalid input");
+                        break;
+                    }
+                    String type = tokens[1].toUpperCase();
+                    String title = tokens[2];
+                    int days, hours;
+                    try {
+                        days = Integer.parseInt(tokens[3]);
+                        hours = Integer.parseInt(tokens[4]);
+                    } catch (Exception e) {
+                        System.out.println("Days and hours must be numbers");
+                        break;
+                    }
+
+                    if (type.equals("ASSIGNMENT")) plan.add(new Assignment(title, days, hours));
+                    else if (type.equals("EXAM")) plan.add(new ExamPreparation(title, days, hours));
+                    else if (type.equals("EVENT")) plan.add(new ClubEvent(title, days, hours));
+                    else {
+                        System.out.println("Unknown type");
+                        break;
+                    }
+                    System.out.println("Added " + type + " " + title);
+                    break;
+
+                case "LIST":
+                    if (plan.isEmpty()) System.out.println("No items");
+                    else {
+                        for (int i = 0; i < plan.size(); i++) {
+                            PlanItem item = plan.get(i);
+                            System.out.println(i + ": " + item + " urgent " + item.isUrgent());
+                        }
+                    }
+                    break;
+
+                case "COMPLETE":
+                    if (tokens.length < 2) {
+                        System.out.println("Specify index");
+                        break;
+                    }
+                    int index;
+                    try {
+                        index = Integer.parseInt(tokens[1]);
+                    } catch (Exception e) {
+                        System.out.println("Index must be a number");
+                        break;
+                    }
+                    if (index < 0 || index >= plan.size()) {
+                        System.out.println("Invalid index");
+                        break;
+                    }
+                    plan.get(index).markCompleted();
+                    System.out.println("Marked completed: " + plan.get(index).title);
+                    break;
+
+                case "EXIT":
+                    System.out.println("Bye");
+                    scanner.close();
+                    return;
+
+                default:
+                    System.out.println("Unknown command");
+            }
+        }
+    }
+}
